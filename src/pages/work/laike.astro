@@ -161,10 +161,11 @@ const caseCopy = caseStudyCopy.laike;
     let timer: ReturnType<typeof setInterval> | undefined;
     let elapsed = 0;
     let lastTick = 0;
+    let manual = false;
     const stop = () => { if (timer) clearInterval(timer); timer = undefined; };
     const start = () => {
       stop();
-      if (reduced.matches || document.hidden) return;
+      if (manual || reduced.matches || document.hidden) return;
       lastTick = performance.now();
       timer = setInterval(() => {
         const now = performance.now();
@@ -178,25 +179,35 @@ const caseCopy = caseStudyCopy.laike;
     const activate = (tab: HTMLButtonElement) => {
       elapsed = 0;
       tabs.forEach((item) => {
-        item.style.setProperty('--progress', '0');
         const selected = item === tab;
+        item.style.setProperty('--progress', manual && selected ? '1' : '0');
         item.setAttribute('aria-selected', String(selected));
         item.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(item.getAttribute('aria-controls') || '');
         if (panel) { panel.classList.toggle('is-active', selected); panel.setAttribute('aria-hidden', String(!selected)); }
       });
     };
+    const selectManually = (tab: HTMLButtonElement) => {
+      manual = true;
+      stop();
+      activate(tab);
+    };
     start();
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      manual = false;
+      activate(tabs.find((tab) => tab.tabIndex === 0) ?? tabs[0]);
+      start();
+    });
     document.addEventListener('visibilitychange', start);
     reduced.addEventListener('change', start);
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => { activate(tab); start(); });
+      tab.addEventListener('click', () => selectManually(tab));
       tab.addEventListener('keydown', (event) => {
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
         event.preventDefault();
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-        activate(tabs[next]);
-        start();
+        selectManually(tabs[next]);
         tabs[next].focus();
       });
     });

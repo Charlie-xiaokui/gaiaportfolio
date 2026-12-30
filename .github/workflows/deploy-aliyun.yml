@@ -1,0 +1,62 @@
+name: Deploy to Aliyun
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aliyun
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Sync dist to Aliyun server
+        env:
+          ALIYUN_HOST: ${{ secrets.ALIYUN_HOST }}
+          ALIYUN_USER: ${{ secrets.ALIYUN_USER }}
+          ALIYUN_TARGET_DIR: ${{ secrets.ALIYUN_TARGET_DIR }}
+          ALIYUN_SSH_KEY: ${{ secrets.ALIYUN_SSH_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$ALIYUN_HOST" ] || [ -z "$ALIYUN_USER" ] || [ -z "$ALIYUN_TARGET_DIR" ] || [ -z "$ALIYUN_SSH_KEY" ]; then
+            echo "Missing Aliyun deploy secrets (ALIYUN_HOST / ALIYUN_USER / ALIYUN_TARGET_DIR / ALIYUN_SSH_KEY). Skipping upload."
+            exit 0
+          fi
+
+          TARGET="${ALIYUN_TARGET_DIR%/}/"
+          if [ "$TARGET" = "/" ]; then
+            echo "Refusing to sync into root directory /"
+            exit 1
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$ALIYUN_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            dist/ "${ALIYUN_USER}@${ALIYUN_HOST}:${TARGET}"
+
+          rm -f ~/.ssh/deploy_key

@@ -8,7 +8,7 @@ export const siteConfig = {
   title: 'Guanyu Dai - Product designer portfolio',
   description:
     '戴冠宇的产品设计作品集，收录 Agent 平台、企业应用与数据产品的 UX 设计案例。',
-  siteUrl: 'https://gaiaportfolio-nine.vercel.app',
+  siteUrl: 'https://gaiadai.xyz',
   language: 'en',
   locale: 'en_US',
   dateLocale: 'en-US',

@@ -66,15 +66,12 @@ const explorations = (await getCollection('explorations', ({ data }) => !data.dr
 
     <div
       id="work-panel-projects"
-      class="work-panel mt-5"
+      class="work-panel mt-10"
       role="tabpanel"
       aria-labelledby="work-tab-projects"
       data-tab-panel="projects"
     >
-      <p class="work-intro max-w-3xl text-pretty text-base leading-[170%] text-muted">
-        涉及数据工具、商家经营工作台、AI 应用与 Agent 平台。持续处理复杂业务、高信息密度与多角色决策。
-      </p>
-      <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+      <div class="grid gap-x-8 gap-y-16 md:grid-cols-2">
         {featuredCases.map((item) => <article class="case-card reveal relative">
           <div class="relative aspect-5/4 overflow-hidden rounded-card" style={`background-color:${item.color}`}>
             <img src={casePreview(item.image)} alt={item.title} class="case-cover-image absolute inset-0 size-full object-cover" loading="lazy" />
@@ -87,16 +84,13 @@ const explorations = (await getCollection('explorations', ({ data }) => !data.dr
 
     <div
       id="work-panel-explore"
-      class="work-panel mt-5"
+      class="work-panel mt-10"
       role="tabpanel"
       aria-labelledby="work-tab-explore"
       data-tab-panel="explore"
       hidden
     >
-      <p class="work-intro max-w-3xl text-pretty text-base leading-[170%] text-muted">
-        工作之外，把对 AI 工作流、交互和产品体验的想法亲手做成能用的东西：AI 设计工作流、Figma 插件、Vibe Coding 与独立产品。从 0→1，验证想法，也验证实现的边界。
-      </p>
-      <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+      <div class="grid gap-x-8 gap-y-16 md:grid-cols-2">
         {explorations.map(({ id, data }) => {
           const cover = data.cardCover ?? data.cover;
           const summary = data.cardDescription ?? data.description;
@@ -193,42 +187,40 @@ const explorations = (await getCollection('explorations', ({ data }) => !data.dr
 <style>
   .intro-title { font-family: 'PingFang SC', system-ui, sans-serif; font-size: clamp(2.5rem, 5.42vw, 78px); font-weight: 500; letter-spacing: clamp(4px, .56vw, 8px); line-height: 1.02; }
   .intro-title span { font-weight: 200; }
-  .work-intro { font-family: 'PingFang SC', system-ui, sans-serif; }
   .work-tablist {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--sunken);
+    gap: 0.625rem;
   }
   .work-tab {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: center;
     min-height: 2.5rem;
-    padding: 0.45rem 1.1rem;
-    border: 1px solid transparent;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
     background: transparent;
     color: var(--muted);
     font-family: 'PingFang SC', var(--font-sans);
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.2;
     cursor: pointer;
     transition:
-      background-color 180ms ease,
-      color 180ms ease,
-      border-color 180ms ease;
+      color 160ms ease,
+      border-color 160ms ease;
   }
   .work-tab:hover:not([aria-selected='true']) {
+    border-color: color-mix(in oklab, var(--ink) 55%, var(--line-strong));
     color: var(--ink);
   }
   .work-tab[aria-selected='true'] {
-    background: var(--inverse);
-    color: var(--on-inverse);
+    border-color: var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-weight: 400;
   }
   @media (prefers-reduced-motion: no-preference) {
     .work-panel:not([hidden]) {

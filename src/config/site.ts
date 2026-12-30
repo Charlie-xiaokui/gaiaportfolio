@@ -17,7 +17,7 @@ export const siteConfig = {
   author: {
     name: 'Guanyu Dai',
     role: 'Product Designer',
-    location: 'Lisbon, Portugal',
+    location: '杭州、上海',
     email: 'daiguanyu@126.com',
   },
 

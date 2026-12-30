@@ -1,34 +1,43 @@
 ---
 import { casePreview } from '@/lib/case-media';
-import { Image } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
 import { featuredCases } from '@/config/case-studies';
-import { projectHref, type Project } from '@/lib/work';
 
-type Props = { slug: string; project?: never } | { project: Project; slug?: never };
+export interface NextCardItem {
+  href: string;
+  title: string;
+  description?: string;
+  color: string;
+  image?: string;
+}
 
-const { slug, project } = Astro.props;
-const currentIndex = featuredCases.findIndex((item) => item.slug === slug);
+type Props =
+  | { slug: string; item?: never; class?: string; ariaLabel?: string; fullBleedCover?: boolean }
+  | { item: NextCardItem; slug?: never; class?: string; ariaLabel?: string; fullBleedCover?: boolean };
+
+const {
+  slug,
+  item,
+  class: className = 'shell mt-16 sm:mt-20',
+  ariaLabel = '下一个案例',
+  fullBleedCover = false,
+} = Astro.props;
+const currentIndex = slug ? featuredCases.findIndex((entry) => entry.slug === slug) : -1;
 const featured = currentIndex >= 0 ? featuredCases[(currentIndex + 1) % featuredCases.length] : undefined;
-const next = project
-  ? {
-      href: projectHref(project),
-      title: project.data.title,
-      description: project.data.summary,
-      color: project.data.tint,
-    }
-  : featured && {
-      ...featured,
-      ...(featured.slug === 'aily' && {
-        title: 'Aily 技能生态体验设计',
-        description:
-          '串联市场安装、伙伴能力管理、对话调用与企业后台治理，让前台用户低成本获得使用能力，让管理员从“能配置”到“能持续治理”',
-      }),
-    };
+const next: NextCardItem | undefined =
+  item ??
+  (featured && {
+    ...featured,
+    ...(featured.slug === 'aily' && {
+      title: 'Aily 技能生态体验设计',
+      description:
+        '串联市场安装、伙伴能力管理、对话调用与企业后台治理，让前台用户低成本获得使用能力，让管理员从“能配置”到“能持续治理”',
+    }),
+  });
 ---
 
 {next && (
-  <nav class="shell mt-16 sm:mt-20" aria-label="下一个案例">
+  <nav class={className} aria-label={ariaLabel}>
     <a
       href={next.href}
       class="next-card grid overflow-hidden rounded-3xl border border-[#E6E5DF] bg-white antialiased md:grid-cols-2"
@@ -45,7 +54,7 @@ const next = project
           >
             {next.title}
           </h2>
-          <p class="mt-1.5 text-pretty text-sm leading-[160%] text-[#6A6964]">{next.description}</p>
+          {next.description && <p class="mt-1.5 text-pretty text-sm leading-[160%] text-[#6A6964]">{next.description}</p>}
         </div>
         <span class="btn btn-primary btn-sm">
           查看详情
@@ -56,23 +65,16 @@ const next = project
         class="relative aspect-[2/1] overflow-hidden md:aspect-auto md:min-h-64"
         style={{ backgroundColor: next.color }}
       >
-        {featured && (
+        {next.image && (
           <img
-            src={casePreview(featured.image)}
+            src={casePreview(next.image)}
             alt=""
             loading="lazy"
             decoding="async"
-            class="next-cover absolute top-0 right-0 w-[85%]"
-          />
-        )}
-        {project && (
-          <Image
-            src={project.data.cover}
-            alt=""
-            widths={[480, 640, 960, 1280]}
-            sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 100vw"
-            quality={90}
-            class="next-cover absolute inset-y-0 right-0 h-full w-[85%] object-cover object-right"
+            class:list={[
+              'next-cover absolute',
+              fullBleedCover ? 'inset-0 size-full object-cover object-top' : 'top-0 right-0 w-[85%]',
+            ]}
           />
         )}
       </div>

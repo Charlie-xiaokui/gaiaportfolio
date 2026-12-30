@@ -1,5 +1,4 @@
 import { siteConfig } from '@/config/site';
-import { projectHref, type Project } from '@/lib/work';
 
 const absolute = (path: string) => new URL(path, siteConfig.siteUrl).toString();
 
@@ -45,26 +44,4 @@ export const breadcrumbs = (items: { name: string; href: string }[]) => ({
     name: item.name,
     item: absolute(item.href),
   })),
-});
-
-export const caseStudySchema = (project: Project, image: string) => ({
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'CreativeWork',
-      name: `${project.data.client} case study`,
-      headline: project.data.title,
-      description: project.data.summary,
-      image: absolute(image),
-      dateCreated: String(project.data.year),
-      url: absolute(projectHref(project)),
-      author: { '@id': absolute('/#person'), '@type': 'Person', name: siteConfig.author.name },
-      inLanguage: siteConfig.language,
-    },
-    breadcrumbs([
-      { name: 'Home', href: '/' },
-      { name: 'Work', href: '/work/' },
-      { name: project.data.client, href: projectHref(project) },
-    ]),
-  ],
 });

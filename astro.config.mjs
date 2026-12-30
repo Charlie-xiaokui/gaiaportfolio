@@ -6,11 +6,15 @@ import tailwindcss from '@tailwindcss/vite';
 import caseImagePreviews from './scripts/case-image-previews.mjs';
 import { siteConfig } from './src/config/site.ts';
 
-const noindexPaths = ['/cookies/', '/privacy/', '/terms/'];
+const noindexPaths = ['/cookies/', '/privacy/', '/terms/', '/about/', '/work/'];
 
 export default defineConfig({
   site: siteConfig.siteUrl,
   trailingSlash: 'always',
+  redirects: {
+    '/about/': '/resume/',
+    '/work/': '/#work',
+  },
   devToolbar: { enabled: false },
   markdown: {
     shikiConfig: {

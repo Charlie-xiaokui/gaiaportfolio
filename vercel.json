@@ -1,5 +1,11 @@
 {
   "framework": "astro",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/about", "destination": "/resume/", "permanent": true },
+    { "source": "/about/", "destination": "/resume/", "permanent": true },
+    { "source": "/work", "destination": "/#work", "permanent": true },
+    { "source": "/work/", "destination": "/#work", "permanent": true }
+  ]
 }

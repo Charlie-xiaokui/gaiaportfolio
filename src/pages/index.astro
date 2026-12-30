@@ -1,14 +1,15 @@
 ---
+import { getCollection } from 'astro:content';
 import { casePreview } from '@/lib/case-media';
 import { featuredCases } from '@/config/case-studies';
 import HomeMeshGradient from '@/components/ui/HomeMeshGradient.astro';
 import ProfilePortrait from '@/components/ui/ProfilePortrait.astro';
 import Icon from '@/components/ui/Icon.astro';
-import ExplorationCards from '@/components/explorations/ExplorationCards.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-const detail = '/work/nextpoint/';
-const showExplorations = true;
 
+const explorations = (await getCollection('explorations', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
 ---
 <BaseLayout closing={false}>
   <div class="relative isolate">
@@ -31,30 +32,215 @@ const showExplorations = true;
       <ProfilePortrait />
     </header>
   </div>
-  <section id="work" class="shell" aria-labelledby="work-title">
+  <section id="work" class="shell" aria-labelledby="work-title" data-work-tabs>
     <div class="reveal [font-synthesis:none] antialiased">
       <p class="eyebrow leading-[160%]">Selected work</p>
-      <h2 id="work-title" class="mt-4 text-balance text-[48px] font-medium leading-[106%] tracking-[5px] text-ink">作品案例</h2>
-      <p class="work-intro mt-5 text-pretty text-base leading-[155%] text-muted">以下是我在职期间的一些工作产出，包括B端、C端、WEB端等</p>
+      <h2 id="work-title" class="mt-4 text-balance text-[36px] font-medium leading-[106%] tracking-[4px] text-ink sm:text-[48px] sm:tracking-[5px]">作品案例</h2>
+      <div class="work-tablist mt-8" role="tablist" aria-label="作品案例分类">
+        <button
+          type="button"
+          role="tab"
+          id="work-tab-projects"
+          class="work-tab"
+          aria-selected="true"
+          aria-controls="work-panel-projects"
+          data-tab-target="projects"
+          tabindex="0"
+        >
+          工作项目
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="work-tab-explore"
+          class="work-tab"
+          aria-selected="false"
+          aria-controls="work-panel-explore"
+          data-tab-target="explore"
+          tabindex="-1"
+        >
+          自研与探索
+        </button>
+      </div>
     </div>
-    <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
-      {featuredCases.map((item) => <article class="case-card reveal relative">
-        <div class="relative aspect-5/4 overflow-hidden rounded-card" style={`background-color:${item.color}`}>
-          <img src={casePreview(item.image)} alt={item.title} class="case-cover-image absolute inset-0 size-full object-cover" loading="lazy" />
-          <span class="case-arrow absolute top-5 right-5 grid size-11 place-items-center rounded-full bg-inverse text-on-inverse" aria-hidden="true"><Icon name="arrow-up-right" class="size-5" /></span>
-        </div>
-        <div class="mt-6"><h3 class="text-title"><a href={item.href ?? detail} class="after:absolute after:inset-0">{item.title}</a></h3><p class="mt-1.5 text-sm leading-7 text-muted">{item.description}</p><ul class="mt-5 flex flex-wrap gap-2" aria-label="项目标签">{item.tags.map((tag) => <li class="chip">{tag}</li>)}</ul></div>
-      </article>)}
+
+    <div
+      id="work-panel-projects"
+      class="work-panel mt-5"
+      role="tabpanel"
+      aria-labelledby="work-tab-projects"
+      data-tab-panel="projects"
+    >
+      <p class="work-intro max-w-3xl text-pretty text-base leading-[170%] text-muted">
+        涉及数据工具、商家经营工作台、AI 应用与 Agent 平台。持续处理复杂业务、高信息密度与多角色决策。
+      </p>
+      <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+        {featuredCases.map((item) => <article class="case-card reveal relative">
+          <div class="relative aspect-5/4 overflow-hidden rounded-card" style={`background-color:${item.color}`}>
+            <img src={casePreview(item.image)} alt={item.title} class="case-cover-image absolute inset-0 size-full object-cover" loading="lazy" />
+            <span class="case-arrow absolute top-5 right-5 grid size-11 place-items-center rounded-full bg-inverse text-on-inverse" aria-hidden="true"><Icon name="arrow-up-right" class="size-5" /></span>
+          </div>
+          <div class="mt-6"><h3 class="text-title"><a href={item.href} class="after:absolute after:inset-0">{item.title}</a></h3><p class="mt-1.5 text-sm leading-7 text-muted">{item.description}</p><ul class="mt-5 flex flex-wrap gap-2" aria-label="项目标签">{item.tags.map((tag) => <li class="chip">{tag}</li>)}</ul></div>
+        </article>)}
+      </div>
+    </div>
+
+    <div
+      id="work-panel-explore"
+      class="work-panel mt-5"
+      role="tabpanel"
+      aria-labelledby="work-tab-explore"
+      data-tab-panel="explore"
+      hidden
+    >
+      <p class="work-intro max-w-3xl text-pretty text-base leading-[170%] text-muted">
+        工作之外，把对 AI 工作流、交互和产品体验的想法亲手做成能用的东西：AI 设计工作流、Figma 插件、Vibe Coding 与独立产品。从 0→1，验证想法，也验证实现的边界。
+      </p>
+      <div class="mt-12 grid gap-x-8 gap-y-16 md:grid-cols-2">
+        {explorations.map(({ id, data }) => {
+          const cover = data.cardCover ?? data.cover;
+          const summary = data.cardDescription ?? data.description;
+          return (
+            <article class="case-card relative">
+              <div class="relative aspect-5/4 overflow-hidden rounded-card" style={`background-color:${data.color ?? '#F2F2ED'}`}>
+                {cover && (
+                  <img
+                    src={casePreview(cover)}
+                    alt={data.coverAlt ?? data.title}
+                    class="case-cover-image absolute inset-0 size-full object-cover"
+                    loading="lazy"
+                  />
+                )}
+                <span class="case-arrow absolute top-5 right-5 grid size-11 place-items-center rounded-full bg-inverse text-on-inverse" aria-hidden="true"><Icon name="arrow-up-right" class="size-5" /></span>
+              </div>
+              <div class="mt-6">
+                <h3 class="text-title"><a href={data.href ?? `/explore/${id}/`} class="after:absolute after:inset-0">{data.title}</a></h3>
+                {summary && <p class="mt-1.5 text-sm leading-7 text-muted">{summary}</p>}
+                {data.tags.length > 0 && (
+                  <ul class="mt-5 flex flex-wrap gap-2" aria-label="项目标签">
+                    {data.tags.map((tag) => <li class="chip">{tag}</li>)}
+                  </ul>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </section>
-  {showExplorations && (
-    <ExplorationCards headingId="explore-title" title="AI 设计工作流探索" class="shell mt-24 sm:mt-32" />
-  )}
 </BaseLayout>
+<script>
+  const container = document.querySelector<HTMLElement>('[data-work-tabs]');
+  if (container) {
+    const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+    const activate = (target: string, options: { focus?: boolean; updateHash?: boolean } = {}) => {
+      const { focus = false, updateHash = false } = options;
+      let matched = false;
+      tabs.forEach((tab) => {
+        const active = tab.dataset.tabTarget === target;
+        if (active) matched = true;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && focus) tab.focus();
+      });
+      if (!matched) return;
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.tabPanel !== target;
+      });
+      if (updateHash) {
+        const nextHash = target === 'explore' ? '#explore' : '#work';
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, '', nextHash);
+        }
+      }
+    };
+
+    const syncFromHash = (scrollToWork = false) => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#explore' || hash === '#explore-title') {
+        activate('explore');
+        if (scrollToWork) container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (hash === '#work' || hash === '#projects') {
+        activate('projects');
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tabTarget;
+        if (target) activate(target, { updateHash: true });
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        const target = tabs[nextIndex].dataset.tabTarget;
+        if (target) activate(target, { focus: true, updateHash: true });
+      });
+    });
+
+    syncFromHash(window.location.hash === '#explore' || window.location.hash === '#explore-title');
+    window.addEventListener('hashchange', () => syncFromHash(true));
+  }
+</script>
 <style>
   .intro-title { font-family: 'PingFang SC', system-ui, sans-serif; font-size: clamp(2.5rem, 5.42vw, 78px); font-weight: 500; letter-spacing: clamp(4px, .56vw, 8px); line-height: 1.02; }
   .intro-title span { font-weight: 200; }
   .work-intro { font-family: 'PingFang SC', system-ui, sans-serif; }
+  .work-tablist {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--sunken);
+  }
+  .work-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'PingFang SC', var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+  .work-tab:hover:not([aria-selected='true']) {
+    color: var(--ink);
+  }
+  .work-tab[aria-selected='true'] {
+    background: var(--inverse);
+    color: var(--on-inverse);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .work-panel:not([hidden]) {
+      animation: tab-panel-in 260ms var(--ease-out-expo) both;
+    }
+    @keyframes tab-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .case-cover-image { transition: transform 950ms cubic-bezier(.16, 1, .3, 1); }
     .case-card:hover .case-cover-image { transform: scale(1.1); }
@@ -62,5 +248,5 @@ const showExplorations = true;
   .case-arrow { z-index: 3; opacity: 0; scale: .6; transition: opacity 250ms ease, scale 450ms var(--ease-out-expo); }
   .case-card:hover .case-arrow, .case-card:has(a:focus-visible) .case-arrow { opacity: 1; scale: 1; }
   .case-card:has(a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: var(--radius-card); }
-  @media (prefers-reduced-motion: reduce) { .case-arrow { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .case-arrow, .work-tab { transition: none !important; } }
 </style>

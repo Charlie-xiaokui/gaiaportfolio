@@ -1,0 +1,183 @@
+---
+// Source order is the stacking order:
+// [id, title, x, y, width, tilt, layer (1=base, 2=mid, 3=hero), mobile x, mobile y]
+const photos = [
+  // Layer 1: base prints resting gently on the mat
+  [8, '水母亮了', 13, 27, 12.2, -7, 1, 18, 15],
+  [2, '提着小桶去海边', 35, 24, 12.4, -4, 1, 50, 14],
+  [12, '落叶沙沙', 60, 24, 12.2, -5, 1, 82, 16],
+  [3, '滑梯出发', 86, 26, 12.2, 6, 1, 18, 39],
+  [6, '向你走来', 12, 74, 12.2, -5, 1, 50, 38],
+  [10, '小小园丁', 88, 72, 12.2, 5, 1, 82, 40],
+  // Layer 2: mid-stack prints bridging across the base layer
+  [15, '尝一口南瓜', 25, 29, 12.6, 5, 2, 18, 63],
+  [13, '睡醒啦', 48, 27, 12.6, 5, 2, 50, 62],
+  [7, '窗边读绘本', 73, 29, 12.8, 4, 2, 82, 64],
+  [18, '柳树下看小鸭', 32, 74, 12.8, 4, 2, 20, 86],
+  [24, '迎风跑上草坡', 51, 76, 12.8, -4, 2, 52, 86],
+  [19, '木马摇摇', 70, 74, 12.8, 6, 2, 82, 86],
+  // Layer 3: focal foreground prints with deepest elevation shadow
+  [11, '雨后踩水', 23, 52, 13.4, -6, 3, 34, 26],
+  [23, '草莓时光', 41, 53, 13.6, 4, 3, 66, 27],
+  [9, '风吹泡泡', 59, 49, 14.2, -3, 3, 34, 51],
+  [20, '围巾和初雪', 80, 49, 13.4, 5, 3, 66, 52],
+] as const;
+---
+<div class="scatter" data-scatter>
+  {photos.map(([id, title, x, y, width, tilt, layer, mx, my]) => (
+    <div
+      data-layer={layer}
+      style={`--x:${x};--y:${y};--w:${width};--tilt:${tilt}deg;--mx:${mx};--my:${my}`}
+    >
+      <button type="button" aria-label={title} aria-pressed="false"></button>
+      <span class="print-card" aria-hidden="true">
+        <img src={`/work/baby-album/assets/scenes/${id}.webp`} alt="" loading="lazy" decoding="async" draggable="false" />
+      </span>
+    </div>
+  ))}
+</div>
+
+<style>
+  .scatter {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    width: 100%;
+    aspect-ratio: 2;
+    margin-top: var(--media-gap);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: radial-gradient(ellipse at 50% 45%, #f6f5f0 0%, #eeede7 100%);
+    box-shadow: inset 0 0 0 1px rgb(19 28 35 / 0.045);
+    --duration: 380ms;
+  }
+  .scatter > div {
+    --cx: calc(var(--x) * 1cqw);
+    --cy: calc(var(--y) * 1cqh);
+    --size: calc(var(--w) * 1cqw);
+    --pad: calc(var(--size) * 0.78);
+    --pad-y: calc(var(--pad) * 1.25);
+  }
+  .scatter > div > :is(button, .print-card) {
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--size);
+    aspect-ratio: 4 / 5;
+    transform: translate(-50%, -50%) rotate(var(--tilt)) scale(1);
+    border-radius: 0.95cqw;
+  }
+  .scatter > div > button {
+    z-index: 2;
+    cursor: pointer;
+  }
+  .scatter > div > .print-card {
+    display: block;
+    padding: 0.46cqw;
+    background: #fffefb;
+    pointer-events: none;
+    z-index: 0;
+    transition:
+      transform var(--duration) cubic-bezier(0.2, 0.8, 0.23, 1),
+      box-shadow var(--duration) ease;
+  }
+  .scatter > div[data-layer='1'] > .print-card {
+    box-shadow:
+      0 0 0 1px rgb(38 28 18 / 0.065),
+      0 0.2cqw 0.45cqw rgb(38 28 18 / 0.11),
+      0 0.75cqw 1.6cqw -0.2cqw rgb(38 28 18 / 0.1);
+  }
+  .scatter > div[data-layer='2'] > .print-card {
+    box-shadow:
+      0 0 0 1px rgb(38 28 18 / 0.075),
+      0 0.38cqw 0.85cqw rgb(38 28 18 / 0.15),
+      0 1.35cqw 2.6cqw -0.35cqw rgb(38 28 18 / 0.16);
+  }
+  .scatter > div[data-layer='3'] > .print-card {
+    box-shadow:
+      0 0 0 1px rgb(38 28 18 / 0.08),
+      0 0.55cqw 1.2cqw rgb(38 28 18 / 0.18),
+      0 2cqw 3.8cqw -0.45cqw rgb(38 28 18 / 0.21);
+  }
+  .scatter > div > .print-card > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0.5cqw;
+    display: block;
+  }
+  .scatter .returning + .print-card {
+    z-index: 25;
+  }
+  .scatter button[aria-pressed='true'] + .print-card {
+    --dx: clamp(calc(var(--pad) - var(--cx)), 0px, calc(100cqw - var(--pad) - var(--cx)));
+    --dy: clamp(calc(var(--pad-y) - var(--cy)), calc(-0.14 * var(--pad)), calc(100cqh - var(--pad-y) - var(--cy)));
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(0deg) scale(1.28);
+    box-shadow:
+      0 0 0 1px rgb(38 28 18 / 0.08),
+      0 0.9cqw 1.8cqw rgb(38 28 18 / 0.18),
+      0 3cqw 5.4cqw -0.6cqw rgb(38 28 18 / 0.26);
+    z-index: 50;
+    transition-delay: 0s;
+  }
+  @media (max-width: 680px) {
+    .scatter {
+      aspect-ratio: 1 / 1.16;
+    }
+    .scatter > div {
+      --cx: calc(var(--mx) * 1cqw);
+      --cy: calc(var(--my) * 1cqh);
+      --size: 25cqw;
+    }
+    .scatter > div > :is(button, .print-card) {
+      border-radius: 2.2cqw;
+    }
+    .scatter > div > .print-card {
+      padding: 1.05cqw;
+    }
+    .scatter > div > .print-card > img {
+      border-radius: 1.2cqw;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scatter > div > .print-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  for (const board of document.querySelectorAll<HTMLElement>('[data-scatter]')) {
+    let active: HTMLButtonElement | null = null;
+    function select(next: HTMLButtonElement | null) {
+      if (active === next) return;
+      if (active) {
+        const previous = active;
+        previous.classList.add('returning');
+        previous.setAttribute('aria-pressed', 'false');
+        const animations = previous.nextElementSibling!.getAnimations();
+        Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+          previous.classList.remove('returning');
+        });
+      }
+      active = next;
+      active?.setAttribute('aria-pressed', 'true');
+    }
+    board.addEventListener('pointerover', event => {
+      if (event.pointerType === 'mouse') select(event.target instanceof HTMLButtonElement ? event.target : null);
+    });
+    board.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') select(null);
+    });
+    board.addEventListener('click', event => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return select(null);
+      if (event.detail && (event as PointerEvent).pointerType === 'mouse') return;
+      select(active === target ? null : target);
+    });
+    board.addEventListener('focusout', () => select(null));
+    board.addEventListener('keydown', event => {
+      if (event.key === 'Escape') select(null);
+    });
+  }
+</script>
